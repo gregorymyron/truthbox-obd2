@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truthbox"
+version = "0.1.0"
+description = "Lightweight OBD-II pre-purchase inspection 'Truth Box' appliance for Termux (Galaxy Note II n7100)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "pyserial>=3.5,<4.0",
+    "Flask>=3.0.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+truthbox = "truthbox.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["truthbox*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,5 @@
+# Pure-Python minimal dependencies tailored for Termux on ARMv7 (Samsung Galaxy Note II n7100).
+# Flask is chosen over FastAPI to avoid compiling Rust-based pydantic-core on 32-bit Android
+# and to keep idle RSS under ~25 MB.
+pyserial>=3.5,<4.0
+Flask>=3.0.0,<4.0.0
