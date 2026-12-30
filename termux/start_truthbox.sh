@@ -69,4 +69,5 @@ if [ "${ARGS[0]}" = "serve" ] && [ "${AUTO_OPEN}" -eq 1 ]; then
     ) &
 fi
 
+export PYTHONSAFEPATH=1
 exec "${PYTHON_BIN}" -m truthbox.cli "${ARGS[@]}"

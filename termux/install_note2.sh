@@ -68,6 +68,7 @@ echo "[4/5] Installing 'truthbox' command and 1-tap shortcuts..."
 mkdir -p "${BIN_DIR}"
 cat > "${BIN_DIR}/truthbox" <<EOF
 #!/data/data/com.termux/files/usr/bin/bash
+export PYTHONSAFEPATH=1
 exec "${VENV_DIR}/bin/python" -m truthbox.cli "\$@"
 EOF
 chmod +x "${BIN_DIR}/truthbox"
