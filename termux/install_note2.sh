@@ -39,13 +39,13 @@ if [ ! -d "${HOME}/storage" ] && command -v termux-setup-storage >/dev/null 2>&1
     sleep 2
 fi
 
-if [ -d "${HOME}/storage/external-1" ]; then
-    REPORT_DIR="${HOME}/storage/external-1/TruthBox"
-elif [ -d "${HOME}/storage/shared" ]; then
-    REPORT_DIR="${HOME}/storage/shared/TruthBox"
-else
-    REPORT_DIR="${PROJECT_DIR}/reports"
-fi
+REPORT_DIR="${PROJECT_DIR}/reports"
+for cand in "${HOME}/storage/external-1/TruthBox" "${HOME}/storage/shared/TruthBox"; do
+    if [ -d "$(dirname "$cand")" ] && mkdir -p "$cand" 2>/dev/null; then
+        REPORT_DIR="$cand"
+        break
+    fi
+done
 mkdir -p "${REPORT_DIR}"
 echo "      Reports folder: ${REPORT_DIR}"
 

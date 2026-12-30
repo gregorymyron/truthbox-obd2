@@ -20,13 +20,14 @@ fi
 
 # Prefer external MicroSD storage exposed by `termux-setup-storage` if present.
 if [ -z "${TRUTHBOX_REPORT_DIR:-}" ]; then
-    if [ -d "${HOME}/storage/external-1" ]; then
-        export TRUTHBOX_REPORT_DIR="${HOME}/storage/external-1/TruthBox"
-    elif [ -d "${HOME}/storage/shared" ]; then
-        export TRUTHBOX_REPORT_DIR="${HOME}/storage/shared/TruthBox"
-    else
-        export TRUTHBOX_REPORT_DIR="${PROJECT_DIR}/reports"
-    fi
+    TRUTHBOX_REPORT_DIR="${PROJECT_DIR}/reports"
+    for cand in "${HOME}/storage/external-1/TruthBox" "${HOME}/storage/shared/TruthBox"; do
+        if [ -d "$(dirname "$cand")" ] && mkdir -p "$cand" 2>/dev/null; then
+            TRUTHBOX_REPORT_DIR="$cand"
+            break
+        fi
+    done
+    export TRUTHBOX_REPORT_DIR
 fi
 mkdir -p "${TRUTHBOX_REPORT_DIR}"
 
