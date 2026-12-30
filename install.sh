@@ -13,8 +13,8 @@ echo "=================================================="
 
 if ! command -v git >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
     echo "Installing python & git via Termux pkg..."
-    pkg update -y
-    pkg install -y python git
+    DEBIAN_FRONTEND=noninteractive pkg update -y -o Dpkg::Options::="--force-confold"
+    DEBIAN_FRONTEND=noninteractive pkg install -y -o Dpkg::Options::="--force-confold" python git
 fi
 
 if [ -d "${INSTALL_DIR}/.git" ]; then
