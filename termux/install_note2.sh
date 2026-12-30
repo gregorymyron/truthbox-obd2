@@ -74,6 +74,20 @@ EOF
 chmod +x "${BIN_DIR}/truthbox"
 chmod +x "${PROJECT_DIR}/termux/start_truthbox.sh"
 
+# Enable Termux external app execution so native TruthBox.apk can auto-start the engine silently.
+mkdir -p "${HOME}/.termux"
+TERMUX_PROPS="${HOME}/.termux/termux.properties"
+if [ -f "${TERMUX_PROPS}" ]; then
+    if ! grep -q '^allow-external-apps *= *true' "${TERMUX_PROPS}"; then
+        printf '\nallow-external-apps = true\n' >> "${TERMUX_PROPS}"
+    fi
+else
+    printf 'allow-external-apps = true\n' > "${TERMUX_PROPS}"
+fi
+if command -v termux-reload-settings >/dev/null 2>&1; then
+    termux-reload-settings || true
+fi
+
 # Create 1-tap Termux:Widget shortcuts (~/.shortcuts/) for the Note II home screen.
 mkdir -p "${HOME}/.shortcuts"
 cat > "${HOME}/.shortcuts/TruthBox-UI.sh" <<EOF

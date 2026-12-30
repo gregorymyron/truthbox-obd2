@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TRUTH BOX — OBD-II Pre-Purchase Scanner</title>
+<title>TRUTH BOX</title>
 <style>
   :root {
     --bg: #000000;
-    --panel: #10151d;
-    --panel2: #161e2a;
-    --bdr: #263449;
-    --txt: #f0f6fc;
-    --mut: #8b9eb7;
+    --panel: #0d1219;
+    --panel2: #151d29;
+    --bdr: #223044;
+    --txt: #f1f5f9;
+    --mut: #8396b0;
     --cyn: #38bdf8;
+    --cyn-dim: rgba(56, 189, 248, 0.14);
     --pass-bg: #052e16;
     --pass-fg: #22c55e;
     --susp-bg: #3b2400;
@@ -26,83 +27,113 @@
     font-family: system-ui, -apple-system, Roboto, sans-serif;
     font-size: 16px; line-height: 1.4;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 12px 12px 48px; }
-  header {
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 56px; }
+
+  /* Top appliance bar */
+  .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 4px 12px; border-bottom: 1px solid var(--bdr); margin-bottom: 12px;
+    padding: 4px 2px 14px; border-bottom: 1px solid var(--bdr); margin-bottom: 14px;
   }
-  .brand { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: var(--cyn); }
-  .ver { font-size: 12px; color: var(--mut); font-family: monospace; }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .logo-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--cyn);
+    box-shadow: 0 0 12px var(--cyn);
+  }
+  .brand { font-size: 22px; font-weight: 900; letter-spacing: 2.5px; color: #fff; }
+  .brand span { color: var(--cyn); }
+  .sd-pill {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 99px; background: #0a2016;
+    border: 1px solid #166534; color: #4ade80;
+  }
 
   .card {
     background: var(--panel); border: 1px solid var(--bdr);
-    border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
   }
   .label {
-    font-size: 12px; font-weight: 800; letter-spacing: 1px;
-    color: var(--mut); text-transform: uppercase; margin-bottom: 8px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+    color: var(--mut); text-transform: uppercase; margin-bottom: 10px;
   }
 
-  /* S-Pen / thumb-friendly quick chips */
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  /* 3-column primary adapter bar */
+  .adapter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
   .chip {
-    background: var(--panel2); color: var(--txt); border: 1px solid var(--bdr);
-    border-radius: 10px; padding: 11px 13px; font-size: 14px; font-weight: 700;
-    cursor: pointer; min-height: 46px;
+    background: var(--panel2); color: var(--txt); border: 1.5px solid var(--bdr);
+    border-radius: 11px; padding: 12px 8px; font-size: 14px; font-weight: 800;
+    cursor: pointer; min-height: 52px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   }
-  .chip.active { border-color: var(--cyn); color: var(--cyn); background: #0c2236; }
+  .chip small { font-size: 11px; font-weight: 600; color: var(--mut); }
+  .chip.active { border-color: var(--cyn); color: #fff; background: var(--cyn-dim); }
+  .chip.active small { color: var(--cyn); }
 
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
-  input, select {
-    background: #070a0f; color: var(--txt); border: 1px solid var(--bdr);
-    border-radius: 10px; padding: 12px; font-size: 15px; width: 100%;
-    font-family: ui-monospace, monospace; min-height: 48px;
+  .chips-inline { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip-sm {
+    background: var(--panel2); color: var(--txt); border: 1px solid var(--bdr);
+    border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 700;
+    cursor: pointer; min-height: 42px;
   }
-  .col-grow { flex: 1; }
-  .col-sm { width: 135px; flex: 0 0 135px; }
+  .chip-sm.active { border-color: var(--cyn); color: var(--cyn); background: var(--cyn-dim); }
 
   .btn-scan {
-    width: 100%; min-height: 64px; border: 0; border-radius: 12px;
-    background: linear-gradient(135deg, #0ea5e9, #2563eb);
-    color: #fff; font-size: 20px; font-weight: 900; letter-spacing: 1.5px;
-    cursor: pointer; box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
+    width: 100%; min-height: 66px; border: 0; border-radius: 13px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff; font-size: 20px; font-weight: 900; letter-spacing: 1.8px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
   }
+  .btn-scan:active { transform: scale(0.99); }
   .btn-scan:disabled { opacity: 0.55; cursor: wait; }
 
-  .progress-wrap { margin-top: 10px; display: none; }
+  .adv-toggle {
+    margin-top: 10px; border: 0; background: transparent; padding: 0;
+  }
+  .adv-toggle > summary {
+    padding: 8px 4px; min-height: 36px; font-size: 13px; color: var(--mut); font-weight: 700;
+  }
+  .adv-body { padding: 8px 0 2px; border-top: 1px solid #1b2535; }
+  .field-row { margin-bottom: 8px; }
+  .field-lbl { font-size: 11px; color: var(--mut); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+  input, select {
+    background: #06090e; color: var(--txt); border: 1px solid var(--bdr);
+    border-radius: 10px; padding: 11px 12px; font-size: 15px; width: 100%;
+    font-family: ui-monospace, monospace; min-height: 46px;
+  }
+
+  .progress-wrap { margin-top: 12px; display: none; }
   .progress-bar {
-    height: 12px; background: #0a0f17; border-radius: 99px;
+    height: 10px; background: #070b12; border-radius: 99px;
     overflow: hidden; border: 1px solid var(--bdr);
   }
   .progress-fill { height: 100%; width: 0%; background: var(--cyn); transition: width 0.2s; }
-  .status-line { font-size: 14px; color: #cbd5e1; margin-top: 6px; font-family: monospace; }
+  .status-line { font-size: 13px; color: #cbd5e1; margin-top: 7px; font-family: monospace; }
   .err-box {
     background: var(--fail-bg); border: 2px solid var(--fail-fg); color: #fecaca;
-    border-radius: 10px; padding: 12px; margin-top: 10px; font-weight: 700; display: none;
+    border-radius: 11px; padding: 12px; margin-top: 12px; font-weight: 700; font-size: 14px; display: none;
   }
 
   /* Stark Verdict Banner */
   .verdict-banner {
-    border-radius: 14px; padding: 18px 14px; text-align: center;
+    border-radius: 16px; padding: 20px 14px; text-align: center;
     border: 3px solid var(--bdr); margin-bottom: 12px; display: none;
   }
   .verdict-banner.PASS { background: var(--pass-bg); border-color: var(--pass-fg); }
   .verdict-banner.SUSPECT { background: var(--susp-bg); border-color: var(--susp-fg); }
   .verdict-banner.FAIL { background: var(--fail-bg); border-color: var(--fail-fg); }
-  .verdict-word { font-size: 52px; font-weight: 950; letter-spacing: 4px; line-height: 1; }
+  .verdict-word { font-size: 54px; font-weight: 950; letter-spacing: 4px; line-height: 1; }
   .PASS .verdict-word { color: var(--pass-fg); }
   .SUSPECT .verdict-word { color: var(--susp-fg); }
   .FAIL .verdict-word { color: var(--fail-fg); }
   .verdict-head { font-size: 17px; font-weight: 800; margin-top: 8px; }
   .wiped-pill {
-    display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 99px;
+    display: inline-block; margin-top: 10px; padding: 6px 13px; border-radius: 99px;
     background: #7c2d12; border: 2px solid #fb923c; color: #ffedd5;
-    font-size: 13px; font-weight: 900; letter-spacing: 1px;
+    font-size: 13px; font-weight: 900; letter-spacing: 0.8px;
   }
-  .verdict-meta { font-size: 13px; color: #cbd5e1; margin-top: 10px; font-family: monospace; }
+  .verdict-meta { font-size: 12px; color: #cbd5e1; margin-top: 10px; font-family: monospace; }
 
   .finding {
-    background: #0a0e14; border-radius: 10px; padding: 11px 12px; margin-bottom: 8px;
+    background: #080c12; border-radius: 10px; padding: 11px 12px; margin-bottom: 8px;
     border-left: 5px solid #475569;
   }
   .finding.fail { border-left-color: var(--fail-fg); }
@@ -120,22 +151,23 @@
 
   .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .kv {
-    background: #090d13; border: 1px solid #1e293b; border-radius: 10px; padding: 10px;
+    background: #070b11; border: 1px solid #1e293b; border-radius: 10px; padding: 10px;
   }
   .kv .k { font-size: 11px; color: var(--mut); text-transform: uppercase; font-weight: 700; }
-  .kv .v { font-size: 18px; font-weight: 800; margin-top: 3px; font-family: ui-monospace, monospace; }
+  .kv .v { font-size: 17px; font-weight: 800; margin-top: 3px; font-family: ui-monospace, monospace; }
 
-  details {
-    background: var(--panel); border: 1px solid var(--bdr); border-radius: 12px;
+  details.sec {
+    background: var(--panel); border: 1px solid var(--bdr); border-radius: 13px;
     margin-bottom: 10px; overflow: hidden;
   }
-  summary {
+  details.sec > summary {
     padding: 15px 14px; font-size: 16px; font-weight: 800; cursor: pointer;
     list-style: none; display: flex; justify-content: space-between; align-items: center;
     min-height: 54px;
   }
   summary::-webkit-details-marker { display: none; }
-  .sec-body { padding: 0 14px 14px; border-top: 1px solid #1e293b; padding-top: 12px; }
+  .sec-body { padding: 12px 14px 14px; border-top: 1px solid #1b2535; }
+  .ver { font-size: 12px; color: var(--mut); font-family: monospace; }
 
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e293b; }
@@ -145,25 +177,25 @@
   .bad { color: var(--fail-fg); font-weight: 800; }
 
   .dtc-item {
-    padding: 10px; background: #090d13; border-radius: 8px; margin-bottom: 6px;
+    padding: 10px; background: #080c12; border-radius: 9px; margin-bottom: 6px;
     border: 1px solid #243043;
   }
   .dtc-code { font-family: monospace; font-size: 17px; font-weight: 900; color: #fca5a5; }
   .dtc-perm .dtc-code { color: var(--susp-fg); }
   .raw-pre {
-    background: #05080d; border: 1px solid #243043; border-radius: 8px;
+    background: #04070b; border: 1px solid #243043; border-radius: 8px;
     padding: 10px; font-family: monospace; font-size: 12px; color: #93c5fd;
     white-space: pre-wrap; word-break: break-all; margin: 6px 0 0;
   }
 
   .rep-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 10px; background: #090d13; border: 1px solid #1e293b;
+    padding: 11px; background: #080c12; border: 1px solid #1e293b;
     border-radius: 10px; margin-bottom: 8px;
   }
   .rep-left { flex: 1; min-width: 0; }
   .rep-vin { font-family: monospace; font-weight: 800; font-size: 14px; }
-  .rep-ts { font-size: 12px; color: var(--mut); }
+  .rep-ts { font-size: 12px; color: var(--mut); margin-top: 2px; }
   .rep-actions { display: flex; gap: 6px; }
   .btn-sm {
     background: var(--panel2); color: var(--txt); border: 1px solid var(--bdr);
@@ -178,47 +210,61 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <div class="brand">TRUTH BOX</div>
-      <div class="ver">OBD-II Pre-Purchase Appliance &bull; v{{ version }}</div>
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="logo-dot"></div>
+      <div class="brand">TRUTH<span>BOX</span></div>
     </div>
-    <div class="ver" id="savePath" title="{{ report_dir }}">MicroSD Ready</div>
-  </header>
+    <div class="sd-pill" title="{{ report_dir }}">MicroSD Ready</div>
+  </div>
 
   <div class="card">
-    <div class="label">1. Adapter Target (Tap to Select)</div>
-    <div class="chips" id="presetChips">
-      <button type="button" class="chip" data-target="tcp://192.168.0.10:35000">Wi-Fi ELM327</button>
-      <button type="button" class="chip" data-target="/dev/ttyUSB0">USB OTG (ttyUSB0)</button>
-      <button type="button" class="chip" data-target="/dev/rfcomm0">BT (rfcomm0)</button>
-      {% for prof in mock_profiles %}
-      <button type="button" class="chip" data-target="mock://{{ prof }}">Mock: {{ prof }}</button>
-      {% endfor %}
+    <div class="label">OBD-II Adapter</div>
+    <div class="adapter-grid">
+      <button type="button" class="chip" data-target="tcp://192.168.0.10:35000">
+        Wi-Fi<small>192.168.0.10</small>
+      </button>
+      <button type="button" class="chip" data-target="/dev/ttyUSB0">
+        USB OTG<small>ttyUSB0</small>
+      </button>
+      <button type="button" class="chip" data-target="/dev/rfcomm0">
+        Bluetooth<small>rfcomm0</small>
+      </button>
     </div>
-    <div id="detectedPorts" class="chips" style="display:none;"></div>
+    <div id="detectedPorts" class="chips-inline" style="display:none;"></div>
 
-    <div class="row">
-      <div class="col-grow">
-        <input id="targetInput" type="text" value="{{ default_target }}" placeholder="tcp://192.168.0.10:35000 or /dev/ttyUSB0">
-      </div>
-      <div class="col-sm">
-        <select id="baudSelect">
-          <option value="38400" {% if default_baudrate == 38400 %}selected{% endif %}>38400 baud</option>
-          <option value="115200" {% if default_baudrate == 115200 %}selected{% endif %}>115200 baud</option>
-          <option value="auto" {% if default_baudrate == 'auto' %}selected{% endif %}>Auto Baud</option>
-          <option value="9600" {% if default_baudrate == 9600 %}selected{% endif %}>9600 baud</option>
-        </select>
-      </div>
-    </div>
-
-    <button id="scanBtn" class="btn-scan" type="button">RUN TRUTH BOX SCAN</button>
+    <button id="scanBtn" class="btn-scan" type="button">RUN PRE-PURCHASE SCAN</button>
 
     <div id="progressWrap" class="progress-wrap">
       <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
       <div id="statusLine" class="status-line">Ready</div>
     </div>
     <div id="errBox" class="err-box"></div>
+
+    <details class="adv-toggle">
+      <summary><span>Connection Settings &amp; Bench Simulator ▾</span><span id="activeTargetMini" class="ver"></span></summary>
+      <div class="adv-body">
+        <div class="field-row">
+          <div class="field-lbl">Adapter URI / Device Path</div>
+          <input id="targetInput" type="text" value="{{ default_target }}" placeholder="tcp://192.168.0.10:35000 or /dev/ttyUSB0">
+        </div>
+        <div class="field-row">
+          <div class="field-lbl">Serial Baudrate</div>
+          <select id="baudSelect">
+            <option value="38400" {% if default_baudrate == 38400 %}selected{% endif %}>38400 baud (Standard ELM327)</option>
+            <option value="115200" {% if default_baudrate == 115200 %}selected{% endif %}>115200 baud (STN / Fast USB)</option>
+            <option value="auto" {% if default_baudrate == 'auto' %}selected{% endif %}>Auto-Probe Baudrate</option>
+            <option value="9600" {% if default_baudrate == 9600 %}selected{% endif %}>9600 baud (Legacy)</option>
+          </select>
+        </div>
+        <div class="field-lbl" style="margin-top:10px;">Offline Simulator (No Car Needed)</div>
+        <div class="chips-inline">
+          {% for prof in mock_profiles %}
+          <button type="button" class="chip-sm" data-target="mock://{{ prof }}">Sim: {{ prof }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </details>
   </div>
 
   <!-- Stark PASS / SUSPECT / FAIL Banner -->
@@ -231,47 +277,46 @@
 
   <!-- Results Container -->
   <div id="resultsArea" style="display:none;">
-    <details open>
+    <details class="sec" open>
       <summary><span>Key Findings</span><span id="findingsCount" class="ver"></span></summary>
       <div class="sec-body" id="findingsBody"></div>
     </details>
 
-    <details open>
+    <details class="sec" open>
       <summary><span>Wiped-CEL Forensics &amp; Readiness ($01)</span><span id="readinessBadge" class="ver"></span></summary>
       <div class="sec-body">
         <div class="kv-grid" id="mode01Grid"></div>
-        <h3 style="margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;">Readiness Monitors (PID 01)</h3>
+        <h3 style="margin:14px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;">Readiness Monitors (PID 01)</h3>
         <table><thead><tr><th>Monitor</th><th>Status</th></tr></thead><tbody id="monitorsBody"></tbody></table>
       </div>
     </details>
 
-    <details open>
+    <details class="sec" open>
       <summary><span>Fault Codes ($03 / $07 / $0A)</span><span id="dtcBadge" class="ver"></span></summary>
       <div class="sec-body" id="dtcBody"></div>
     </details>
 
-    <details>
+    <details class="sec">
       <summary><span>Mode $06 Misfire / O2 / Catalyst</span><span id="m06Badge" class="ver"></span></summary>
       <div class="sec-body" id="m06Body"></div>
     </details>
 
-    <details>
+    <details class="sec">
       <summary><span>Vehicle ID &amp; Calibration ($09)</span><span id="m09Badge" class="ver"></span></summary>
       <div class="sec-body" id="m09Body"></div>
     </details>
 
-    <details>
+    <details class="sec">
       <summary><span>Raw Adapter &amp; Hex Log</span><span id="rawBadge" class="ver"></span></summary>
       <div class="sec-body" id="rawBody"></div>
     </details>
   </div>
 
   <!-- Saved Reports History -->
-  <details open>
-    <summary><span>Saved MicroSD Reports</span><span id="reportsCount" class="ver"></span></summary>
+  <details class="sec" open>
+    <summary><span>Saved Inspection Reports</span><span id="reportsCount" class="ver"></span></summary>
     <div class="sec-body">
-      <div class="ver" style="margin-bottom:8px;">Folder: {{ report_dir }}</div>
-      <div id="reportsList"><div class="ver">No saved scans yet.</div></div>
+      <div id="reportsList"><div class="ver">No saved reports yet.</div></div>
     </div>
   </details>
 </div>
@@ -291,13 +336,14 @@ function fmtOpt(v, suffix="") {
 
 function syncActiveChips() {
   const val = $("targetInput").value.trim();
-  document.querySelectorAll(".chip[data-target]").forEach(btn => {
+  $("activeTargetMini").textContent = val;
+  document.querySelectorAll("[data-target]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.target === val);
   });
 }
 
 document.addEventListener("click", ev => {
-  const chip = ev.target.closest(".chip[data-target]");
+  const chip = ev.target.closest("[data-target]");
   if (chip) {
     $("targetInput").value = chip.dataset.target;
     syncActiveChips();
@@ -323,9 +369,7 @@ async function startScan() {
       })
     });
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || `HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     beginPolling();
   } catch (err) {
     $("scanBtn").disabled = false;
@@ -344,7 +388,6 @@ async function pollStatus() {
   try {
     const res = await fetch("/api/status");
     const st = await res.json();
-
     renderDetectedPorts(st.ports || []);
 
     if (st.status === "running") {
@@ -366,9 +409,7 @@ async function pollStatus() {
         $("progressWrap").style.display = "none";
       }
     }
-  } catch (err) {
-    // Transient local hiccup; keep quiet
-  }
+  } catch (err) {}
 }
 
 function renderDetectedPorts(ports) {
@@ -376,7 +417,7 @@ function renderDetectedPorts(ports) {
   if (!ports.length) { box.style.display = "none"; return; }
   box.style.display = "flex";
   box.innerHTML = ports.map(p =>
-    `<button type="button" class="chip" data-target="${esc(p)}">Detected: ${esc(p)}</button>`
+    `<button type="button" class="chip-sm" data-target="${esc(p)}">Detected: ${esc(p)}</button>`
   ).join("");
   syncActiveChips();
 }
@@ -393,7 +434,6 @@ function renderReport(r) {
 
   $("resultsArea").style.display = "block";
 
-  // Findings
   const findings = r.findings || [];
   $("findingsCount").textContent = `${findings.length} item(s)`;
   $("findingsBody").innerHTML = findings.map(f =>
@@ -403,7 +443,6 @@ function renderReport(r) {
     `<div class="f-detail">${esc(f.detail)}</div></div>`
   ).join("") || `<div class="ver">No findings.</div>`;
 
-  // Mode 01
   const m1 = r.mode01 || {};
   const rd = m1.readiness;
   $("readinessBadge").textContent = rd ? `${rd.complete_count}/${rd.supported_count} ready` : "N/A";
@@ -424,9 +463,7 @@ function renderReport(r) {
     $("monitorsBody").innerHTML = `<tr><td colspan="2" class="ver">Unavailable</td></tr>`;
   }
 
-  // DTCs
   const dtcs = r.dtcs || {active: [], pending: [], permanent: []};
-  const totalDtc = dtcs.active.length + dtcs.pending.length + dtcs.permanent.length;
   $("dtcBadge").textContent = `${dtcs.active.length}A / ${dtcs.pending.length}P / ${dtcs.permanent.length}Perm`;
   const renderDtcList = (title, arr, extraCls="") => {
     const items = arr.length ? arr.map(d =>
@@ -440,7 +477,6 @@ function renderReport(r) {
     renderDtcList("Pending DTCs (Mode $07)", dtcs.pending) +
     renderDtcList("Permanent DTCs (Mode $0A — Survives Clear)", dtcs.permanent, "dtc-perm");
 
-  // Mode 06
   const m06 = r.mode06 || {tests: [], raw_fallbacks: []};
   $("m06Badge").textContent = `${m06.tests.length} tests` + (m06.failed_count ? ` (${m06.failed_count} FAIL)` : "");
   let m06Html = "";
@@ -464,7 +500,6 @@ function renderReport(r) {
   }
   $("m06Body").innerHTML = m06Html;
 
-  // Mode 09
   const m09 = r.mode09 || {};
   $("m09Badge").textContent = m09.vin || "N/A";
   const cals = (m09.calibration_ids || []).map(c => `${c.calid} [${c.ecu_id || "?"}]`).join(", ") || "N/A";
@@ -476,7 +511,6 @@ function renderReport(r) {
     `<div class="kv"><div class="k">CVN (PID 06)</div><div class="v" style="font-size:14px;">${esc(cvns)}</div></div>` +
     `</div>`;
 
-  // Raw Log
   const rawLog = r.raw_log || [];
   $("rawBadge").textContent = `${rawLog.length} tx`;
   $("rawBody").innerHTML = `<pre class="raw-pre">${esc(rawLog.map(x =>
@@ -503,8 +537,7 @@ async function loadSavedReports() {
         </div>
         <div class="rep-actions">
           <button type="button" class="btn-sm" onclick="loadReportIntoView('${esc(rep.stem)}')">View</button>
-          ${rep.has_html ? `<a class="btn-sm" href="/api/reports/${esc(rep.stem)}.html" target="_blank">HTML</a>` : ""}
-          ${rep.has_md ? `<a class="btn-sm" href="/api/reports/${esc(rep.stem)}.md" target="_blank">MD</a>` : ""}
+          ${rep.has_html ? `<a class="btn-sm" href="/api/reports/${esc(rep.stem)}.html">HTML</a>` : ""}
         </div>
       </div>
     `).join("");

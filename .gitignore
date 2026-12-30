@@ -8,3 +8,4 @@ reports/
 wheels/
 .venv/
 venv/
+android/build/
